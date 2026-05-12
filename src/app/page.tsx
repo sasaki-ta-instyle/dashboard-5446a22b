@@ -1,69 +1,88 @@
-import DashboardLayout from "./(dashboard)/layout";
-import { KpiCard } from "@/components/KpiCard";
-import { BarChart } from "@/components/BarChart";
-import { loadDataSource } from "@/lib/datasource";
+import KpiCard from "@/components/KpiCard";
 
-/**
- * サンプルダッシュボード。実プロジェクトでは ChatPane 経由でエージェントが
- * このファイル + データソース + チャート構成を書き換える。
- */
-export default async function Page() {
-  // CSV を読み込む（無ければ空配列でフォールバック）
-  let monthly: Array<{ month: string; applicants: number }> = [];
-  try {
-    const rows = await loadDataSource({ kind: "csv", path: "data/sample.csv" });
-    monthly = rows.map((r) => ({
-      month: String(r.month ?? ""),
-      applicants: Number(r.applicants ?? 0),
-    }));
-  } catch {
-    // 初回は data/sample.csv が無い場合がある
-    monthly = [
-      { month: "1月", applicants: 84 },
-      { month: "2月", applicants: 96 },
-      { month: "3月", applicants: 112 },
-      { month: "4月", applicants: 128 },
-      { month: "5月", applicants: 142 },
-    ];
-  }
+const kpis = [
+  {
+    label: "応募数",
+    value: 1284,
+    unit: "件",
+    diff: "+12.4%",
+    diffPositive: true,
+    accent: "var(--color-info)",
+    caption: "入口",
+  },
+  {
+    label: "面接実施数",
+    value: 312,
+    unit: "件",
+    diff: "+5.8%",
+    diffPositive: true,
+    accent: "var(--color-success)",
+    caption: "選考中",
+  },
+  {
+    label: "内定数",
+    value: 48,
+    unit: "件",
+    diff: "-3.1%",
+    diffPositive: false,
+    accent: "var(--color-warning)",
+    caption: "結果",
+  },
+  {
+    label: "内定承諾率",
+    value: 72.5,
+    unit: "%",
+    diff: "+1.9pt",
+    diffPositive: true,
+    accent: "var(--color-error)",
+    caption: "成果",
+  },
+];
 
+export default function Page() {
   return (
-    <DashboardLayout>
-      <header>
-        <p className="eyebrow mb-2">Overview</p>
-        <h1
-          style={{
-            fontFamily: "var(--font-display)",
-            fontWeight: 700,
-            letterSpacing: "-0.01em",
-            fontSize: 33,
-            lineHeight: 1.2,
-          }}
+    <main
+      className="min-h-screen px-6 py-10 md:px-12 md:py-16"
+      style={{ background: "var(--color-bg)", color: "var(--color-text)" }}
+    >
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-10">
+          <p
+            className="text-sm tracking-widest uppercase mb-2"
+            style={{ color: "var(--color-text-muted)" }}
+          >
+            Hiring Dashboard
+          </p>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+            採用の今を、<mark
+              style={{
+                background: "var(--color-highlight)",
+                color: "var(--color-text)",
+                padding: "0 0.25rem",
+              }}
+            >4つの数字</mark>で。
+          </h1>
+          <p
+            className="mt-3 text-sm md:text-base"
+            style={{ color: "var(--color-text-muted)" }}
+          >
+            入口から成果までの流れを、左から右へ追えるように並べました。（数値はダミーデータです）
+          </p>
+        </header>
+
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          {kpis.map((k) => (
+            <KpiCard key={k.label} {...k} />
+          ))}
+        </section>
+
+        <footer
+          className="mt-12 text-xs"
+          style={{ color: "var(--color-text-light)" }}
         >
-          採用 KPI ダッシュボード
-        </h1>
-      </header>
-
-      <section
-        aria-label="KPI"
-        className="grid gap-4"
-        style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}
-      >
-        <KpiCard label="今月応募者" value={142} delta={18} unit="人" />
-        <KpiCard label="面談実施" value={87} delta={-3} unit="人" />
-        <KpiCard label="内定" value={12} unit="人" />
-        <KpiCard label="承諾率" value="68" unit="%" />
-      </section>
-
-      <section aria-label="月別推移">
-        <BarChart
-          title="月別応募者推移"
-          data={monthly}
-          xKey="month"
-          yKey="applicants"
-          colorVar="--color-info"
-        />
-      </section>
-    </DashboardLayout>
+          * 前月比は前月同期間との比較。承諾率は内定数に対する承諾人数の割合。
+        </footer>
+      </div>
+    </main>
   );
 }

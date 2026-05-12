@@ -1,63 +1,77 @@
-type KpiProps = {
+type Props = {
   label: string;
-  value: string | number;
-  /** 前期との差分。null/undefined なら表示しない */
-  delta?: number;
-  unit?: string;
+  value: number;
+  unit: string;
+  diff: string;
+  diffPositive: boolean;
+  accent: string;
+  caption: string;
 };
 
-export function KpiCard({ label, value, delta, unit }: KpiProps) {
-  const display = typeof value === "number" ? value.toLocaleString("ja-JP") : value;
-  const deltaSign = delta == null ? null : delta > 0 ? "+" : delta < 0 ? "" : "±";
-  const deltaColor =
-    delta == null
-      ? null
-      : delta > 0
-        ? "var(--color-success)"
-        : delta < 0
-          ? "var(--color-warning)"
-          : "var(--color-text-muted)";
+export default function KpiCard({
+  label,
+  value,
+  unit,
+  diff,
+  diffPositive,
+  accent,
+  caption,
+}: Props) {
+  const display =
+    unit === "%" ? value.toFixed(1) : value.toLocaleString("ja-JP");
 
   return (
-    <article className="glass-card flex flex-col gap-2" style={{ padding: 22 }}>
-      <p className="eyebrow">{label}</p>
-      <div className="flex items-baseline gap-2">
+    <article
+      className="relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between min-h-[180px]"
+      style={{
+        background: "var(--color-surface)",
+        border: "1px solid var(--glass-border-w)",
+      }}
+    >
+      <span
+        aria-hidden
+        className="absolute left-0 top-0 h-full w-1"
+        style={{ background: accent }}
+      />
+
+      <div className="flex items-start justify-between">
+        <div>
+          <p
+            className="text-xs tracking-widest uppercase mb-1"
+            style={{ color: "var(--color-text-light)" }}
+          >
+            {caption}
+          </p>
+          <h2 className="text-sm font-medium" style={{ color: "var(--color-text-muted)" }}>
+            {label}
+          </h2>
+        </div>
         <span
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: 33,
-            fontWeight: 700,
-            letterSpacing: "-0.01em",
-            lineHeight: 1.1,
-            color: "var(--color-text)",
-          }}
-        >
+          className="inline-block h-2 w-2 rounded-full mt-2"
+          style={{ background: accent }}
+        />
+      </div>
+
+      <div className="flex items-baseline gap-1 mt-4">
+        <span className="text-4xl md:text-5xl font-semibold tracking-tight tabular-nums">
           {display}
         </span>
-        {unit && (
-          <span
-            style={{
-              fontSize: 13,
-              color: "var(--color-text-muted)",
-            }}
-          >
-            {unit}
-          </span>
-        )}
-      </div>
-      {delta != null && deltaSign != null && (
-        <p
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: "0.06em",
-            color: deltaColor ?? "var(--color-text-muted)",
-          }}
+        <span
+          className="text-sm"
+          style={{ color: "var(--color-text-muted)" }}
         >
-          {deltaSign}
-          {delta} 前期比
-        </p>
-      )}
+          {unit}
+        </span>
+      </div>
+
+      <div
+        className="mt-4 text-xs tabular-nums"
+        style={{
+          color: diffPositive ? "var(--color-success)" : "var(--color-error)",
+        }}
+      >
+        前月比 {diff}
+      </div>
     </article>
   );
 }
